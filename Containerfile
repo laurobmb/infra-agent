@@ -14,7 +14,8 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w
 FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
 
 LABEL org.opencontainers.image.source="https://github.com/laurobmb/infra-agent" \
-      org.opencontainers.image.description="Agente AIOps em Go integrando GLPI Service Desk ao Red Hat AAP MCP Server (:8448)"
+      org.opencontainers.image.description="Agente AIOps em Go integrando GLPI Service Desk ao Red Hat AAP MCP Server (:8448)" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later"
 
 WORKDIR /app
 COPY --from=builder /out/glpi-mcp-agent /app/glpi-mcp-agent

@@ -194,3 +194,15 @@ Este projeto foi construído como laboratório de referência para AIOps com GLP
 - Os endpoints HTTP do dashboard e da API REST (`:8090`) **não possuem autenticação** nativa — proteja-os atrás de um reverse proxy com autenticação/mTLS ou restrinja o acesso na rede.
 - Os clientes HTTP do GLPI e dos provedores LLM atualmente utilizam `InsecureSkipVerify: true` para facilitar o uso com certificados autoassinados de laboratório.
 - Nunca faça commit do arquivo `.env` com tokens ou senhas reais.
+
+---
+
+## Licença
+
+Copyright (C) 2026 **Lauro de Paula Gomes** ([@laurobmb](https://github.com/laurobmb))
+
+Este projeto está licenciado sob a **GNU General Public License v3.0 (GPL-3.0)** — veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+
+- O uso, estudo, modificação e distribuição (inclusive comercial) são permitidos, desde que:
+  1. **Crédito e copyright**: seja mantida a atribuição ao criador original (**Lauro de Paula Gomes** / `https://github.com/laurobmb`) e o arquivo `LICENSE`.
+  2. **Copyleft (GPLv3)**: qualquer obra derivada ou distribuição comercial baseada neste código também seja distribuída sob a licença **GPL-3.0** com o respectivo código-fonte disponível.

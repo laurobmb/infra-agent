@@ -68,7 +68,7 @@ jobs:
               go build -ldflags="-s -w" -o "${STAGE}/${BIN}" .
 
             cp knowledge/RUNBOOKS.md "${STAGE}/knowledge/"
-            cp .env.example README.md "${STAGE}/"
+            cp .env.example README.md LICENSE "${STAGE}/"
 
             if [ "${GOOS}" = "windows" ]; then
               (cd dist && zip -rq "${APP_NAME}_${VERSION}_${GOOS}_${GOARCH}.zip" "${APP_NAME}_${VERSION}_${GOOS}_${GOARCH}")
