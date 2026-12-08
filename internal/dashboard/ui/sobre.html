@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sobre o Projeto — Agente AIOps Go + AAP MCP Server</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131a29;
+    --border: #23304c;
+    --red: #ee0000;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --text: #e5ecf6;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Red Hat Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .topbar { height: 5px; background: var(--red); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 22px 56px; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(238,0,0,0.14);
+    color: #ff7b7b;
+    border: 1px solid rgba(238,0,0,0.45);
+    margin-bottom: 8px;
+  }
+  h1 { margin: 0; font-size: 1.65rem; }
+  h2 { margin: 0 0 12px; font-size: 1.15rem; color: #fff; }
+  p { margin: 8px 0; color: #cbd5e1; font-size: 0.94rem; }
+  a.btn {
+    text-decoration: none;
+    color: #fff;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    padding: 9px 15px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  a.btn:hover { border-color: var(--blue); color: var(--blue); }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .mini {
+    background: #0f1626;
+    border: 1px solid #1e2a45;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .mini.green { border-left-color: var(--green); }
+  .mini.amber { border-left-color: var(--amber); }
+  .mini.purple { border-left-color: var(--purple); }
+  .mini strong { display: block; margin-bottom: 5px; color: #fff; font-size: 0.92rem; }
+  .mini span { color: var(--muted); font-size: 0.84rem; }
+  code {
+    font-family: "JetBrains Mono", monospace;
+    background: #070a10;
+    color: #93c5fd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.84em;
+  }
+  ul { padding-left: 20px; color: #cbd5e1; font-size: 0.92rem; }
+  li { margin: 6px 0; }
+  .author {
+    border-left: 4px solid var(--red);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .links a {
+    color: var(--blue);
+    text-decoration: none;
+    background: #0f1626;
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .links a:hover { border-color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="badge">AIOps &bull; Red Hat AAP 2.7 &bull; MCP (:8448)</span>
+      <h1>Sobre o Projeto — Agente AIOps</h1>
+      <p>Integração governada entre Event-Driven Ansible (EDA), GLPI Service Desk e o MCP Server oficial do Ansible Automation Platform.</p>
+    </div>
+    <a class="btn" href="/">&larr; Voltar ao Dashboard Ao Vivo</a>
+  </header>
+
+  <div class="card">
+    <h2>O que este Agente faz?</h2>
+    <p>Este projeto demonstra como combinar <strong>Inteligência Artificial</strong> com <strong>Automação Corporativa Governada</strong> usando o protocolo aberto <strong>MCP (Model Context Protocol)</strong> exposto nativamente pelo Red Hat Ansible Automation Platform na porta <code>:8448</code>.</p>
+    <div class="grid">
+      <div class="mini purple">
+        <strong>1. Entrada Orientada a Eventos (EDA + GLPI)</strong>
+        <span>Alertas de monitoramento entram via Event-Driven Ansible (<code>:5000</code>), abrem o chamado no GLPI (<code>:8080</code>) e acionam o atendimento autônomo.</span>
+      </div>
+      <div class="mini">
+        <strong>2. Diagnosticador + Base de Runbooks</strong>
+        <span>Consulta o catálogo vivo do AAP MCP e o manual <code>knowledge/RUNBOOKS.md</code>, coleta evidências reais no host e gera um Laudo Markdown (<code>Problem ID</code>).</span>
+      </div>
+      <div class="mini green">
+        <strong>3. Executor MCP &amp; Falso Positivo</strong>
+        <span>Se o diagnóstico confirmar falha crítica, executa o Job Template homologado via MCP e fecha o GLPI. Se o host já estiver saudável (<code>HEALTHY</code>), dispensa a remediação.</span>
+      </div>
+      <div class="mini amber">
+        <strong>4. Guardrail de Produção</strong>
+        <span>Quando não existe Job Template homologado no AAP para o incidente, o agente bloqueia ações arbitrárias (<code>NEEDS_HUMAN_REVIEW</code>) e solicita auxílio N2/SRE no GLPI.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Como adicionar novas automações ao Agente?</h2>
+    <ul>
+      <li><strong>Passo 1 (Automação Homologada no AAP):</strong> crie o playbook no Git e provisione o Job Template via Configuration as Code (<code>haproxy-http-cac</code>). O AAP MCP Server (<code>:8448</code>) passa a expô-lo automaticamente em <code>job_templates_list</code>.</li>
+      <li><strong>Passo 2 (Base de Conhecimento Operacional):</strong> documente o novo caso de uso em <code>knowledge/RUNBOOKS.md</code> (sintomas, critério de diagnóstico, Job Template esperado e regras de guardrail). O agente lê o Markdown em tempo de execução, sem precisar recompilar o código Go.</li>
+    </ul>
+  </div>
+
+  <div class="card author">
+    <div>
+      <h2>Autor &amp; Repositórios</h2>
+      <p>Criado por <strong>Lauro Gomes</strong> &mdash; Laboratório de referência em AIOps, Configuration as Code (CaC), Event-Driven Ansible (EDA) e Model Context Protocol (MCP).</p>
+      <div class="links">
+        <a href="https://github.com/laurobmb" target="_blank" rel="noopener">GitHub: @laurobmb</a>
+        <a href="https://github.com/laurobmb/haproxy-http" target="_blank" rel="noopener">Repo: haproxy-http (Playbooks + Agente Go)</a>
+        <a href="https://github.com/laurobmb/haproxy-http-cac" target="_blank" rel="noopener">Repo: haproxy-http-cac (AAP CaC + EDA)</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

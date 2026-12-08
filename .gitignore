@@ -1,0 +1,19 @@
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Binários compilados
+glpi-mcp-agent
+*.exe
+*.out
+*.test
+
+# Dados locais de runtime / laudos gerados
+problems/
+
+# Arquivos de sistema e IDEs
+.DS_Store
+.idea/
+.vscode/
+*.swp

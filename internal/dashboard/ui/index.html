@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIOps Agent (Go) — GLPI ↔ AAP MCP Server (:8448)</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131b2e;
+    --panel-border: #23304d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --red: #ee0000;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-left: 4px solid var(--red);
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 18px;
+  }
+  .title-block h1 { font-size: 1.25rem; font-weight: 700; }
+  .title-block p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; }
+  button {
+    background: #1e293b;
+    color: var(--text);
+    border: 1px solid #334155;
+    padding: 9px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.84rem;
+    transition: all 0.15s;
+  }
+  button.primary { background: var(--red); border-color: #ff3333; color: #fff; }
+  button:hover { filter: brightness(1.15); }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .meta-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .meta-card .label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .meta-card .val { font-family: monospace; font-size: 0.92rem; margin-top: 5px; color: var(--blue); word-break: break-all; }
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stage {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 0.8rem;
+    text-align: center;
+    opacity: 0.65;
+    transition: all 0.2s;
+  }
+  .stage.active {
+    opacity: 1;
+    border-color: var(--blue);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+  .stage.done {
+    opacity: 1;
+    border-color: var(--green);
+  }
+  .stage strong { display: block; margin-bottom: 3px; color: #fff; }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 16px;
+  }
+  .pane {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 300px);
+    min-height: 460px;
+  }
+  .pane-header {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--panel-border);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pane-body {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ev-card {
+    background: #0f1626;
+    border: 1px solid #1e2a45;
+    border-left: 4px solid var(--blue);
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    animation: slideIn 0.3s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+    to { opacity: 1; transform: translateY(0); box-shadow: none; }
+  }
+  button.loading { opacity: 0.7; cursor: wait; }
+  .ev-card.mcp_req { border-left-color: var(--amber); }
+  .ev-card.mcp_res { border-left-color: var(--green); }
+  .ev-card.glpi { border-left-color: var(--purple); }
+  .ev-card.llm { border-left-color: var(--blue); }
+  .ev-card.error { border-left-color: var(--red); }
+  .ev-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    gap: 8px;
+  }
+  .badge {
+    font-family: monospace;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .time { color: var(--muted); font-family: monospace; font-size: 0.75rem; }
+  .ev-title { font-weight: 600; color: #f8fafc; }
+  .ev-detail { color: var(--muted); font-size: 0.78rem; margin-top: 3px; white-space: pre-wrap; }
+  pre.payload {
+    margin-top: 8px;
+    background: #070a10;
+    border: 1px solid #1a243b;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #93c5fd;
+    overflow-x: auto;
+    max-height: 220px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>Agente AIOps — GLPI Service Desk ↔ Ansible Automation Platform MCP (:8448)</h1>
+    <p>Diagnóstico, Governança (Guardrails) e Remediação Autônoma via Model Context Protocol (Streamable HTTP JSON-RPC 2.0)</p>
+  </div>
+  <div class="actions">
+    <a href="/sobre" style="text-decoration:none;"><button type="button">Sobre o Projeto</button></a>
+    <button id="btn-mcp" onclick="testMCP()">Testar Descoberta MCP (:8448)</button>
+    <button id="btn-glpi" class="primary" onclick="triggerScan()">Verificar Chamados GLPI Agora</button>
+  </div>
+</header>
+
+<div class="meta-grid">
+  <div class="meta-card"><div class="label">GLPI REST API</div><div class="val" id="m-glpi">...</div></div>
+  <div class="meta-card"><div class="label">AAP MCP Server (:8448)</div><div class="val" id="m-mcp">...</div></div>
+  <div class="meta-card"><div class="label">Motor IA / Decisão</div><div class="val" id="m-llm">...</div></div>
+  <div class="meta-card"><div class="label">Servidor Alvo (/var/log)</div><div class="val" id="m-target">...</div></div>
+</div>
+
+<div class="pipeline">
+  <div class="stage" id="st-1"><strong>1. Chamado GLPI</strong>Detecção /apirest.php</div>
+  <div class="stage" id="st-2"><strong>2. Descoberta MCP</strong>hosts_list &amp; job_templates_list</div>
+  <div class="stage" id="st-3"><strong>3. MCP Etapa 1</strong>JT Diagnose /var/log</div>
+  <div class="stage" id="st-4"><strong>4. Evidência GLPI</strong>Followup df -h + Top Files</div>
+  <div class="stage" id="st-5"><strong>5. MCP Etapa 2</strong>JT Remediate Clean /var/log</div>
+  <div class="stage" id="st-6"><strong>6. Solução GLPI</strong>Antes/Depois &amp; Fechamento</div>
+</div>
+
+<div class="split">
+  <div class="pane">
+    <div class="pane-header">
+      <span>Timeline do Agente AIOps (GLPI + Decisão IA + Jobs AAP)</span>
+      <span id="ev-count" class="badge">0 eventos</span>
+    </div>
+    <div class="pane-body" id="timeline"></div>
+  </div>
+  <div class="pane">
+    <div class="pane-header">
+      <span>Inspector Ao Vivo do Protocolo MCP (JSON-RPC 2.0 ↔ :8448)</span>
+      <span id="mcp-count" class="badge">0 chamadas MCP</span>
+    </div>
+    <div class="pane-body" id="mcp-inspector"></div>
+  </div>
+</div>
+
+<script>
+let evCount = 0;
+let mcpCount = 0;
+
+async function loadStatus() {
+  const r = await fetch('/api/status');
+  const s = await r.json();
+  document.getElementById('m-glpi').textContent = s.glpi_url;
+  document.getElementById('m-mcp').textContent = s.aap_mcp_url;
+  document.getElementById('m-llm').textContent = s.llm_model || 'Heurístico Local + OpenAI-Compatible';
+  document.getElementById('m-target').textContent = s.target_default + ' (poll ' + s.poll_interval + ')';
+}
+
+function updateStage(step) {
+  const map = {
+    'GLPI:SCAN': 1,
+    'GLPI:SCAN_DONE': 1,
+    'GLPI:TICKET': 1,
+    'MCP:DISCOVERY': 2,
+    'MCP:inventory_management': 2,
+    'MCP:STAGE1': 3,
+    'DIAGNOSER:HEALTHY': 6,
+    'GLPI:FOLLOWUP': 4,
+    'MCP:STAGE2': 5,
+    'GLPI:SOLUTION': 6
+  };
+  const idx = map[step];
+  if (!idx) return;
+  for (let i = 1; i <= 6; i++) {
+    const el = document.getElementById('st-' + i);
+    if (i < idx) { el.classList.add('done'); el.classList.remove('active'); }
+    else if (i === idx) { el.classList.add('active'); }
+  }
+}
+
+function renderEvent(ev) {
+  updateStage(ev.step);
+  const isMCP = ev.category === 'mcp_req' || ev.category === 'mcp_res';
+  const container = document.getElementById(isMCP ? 'mcp-inspector' : 'timeline');
+
+  const card = document.createElement('div');
+  card.className = 'ev-card ' + ev.category;
+  const ts = new Date(ev.timestamp).toLocaleTimeString('pt-BR');
+  const ticketBadge = ev.ticket_id ? ' [Ticket #' + ev.ticket_id + ']' : '';
+
+  let html = '<div class="ev-top"><span class="badge">' + escapeHTML(ev.step + ticketBadge) + '</span><span class="time">' + ts + '</span></div>';
+  html += '<div class="ev-title">' + escapeHTML(ev.title) + '</div>';
+  if (ev.detail) {
+    html += '<div class="ev-detail">' + escapeHTML(ev.detail) + '</div>';
+  }
+  if (ev.payload) {
+    html += '<pre class="payload">' + escapeHTML(JSON.stringify(ev.payload, null, 2)) + '</pre>';
+  }
+  card.innerHTML = html;
+  container.prepend(card);
+
+  if (isMCP) {
+    mcpCount++;
+    document.getElementById('mcp-count').textContent = mcpCount + ' mensagens MCP';
+  } else {
+    evCount++;
+    document.getElementById('ev-count').textContent = evCount + ' eventos';
+  }
+}
+
+function escapeHTML(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function init() {
+  await loadStatus();
+  const r = await fetch('/api/history');
+  const hist = await r.json();
+  (hist || []).forEach(renderEvent);
+
+  const es = new EventSource('/api/events');
+  es.onmessage = (e) => {
+    try { renderEvent(JSON.parse(e.data)); } catch (_) {}
+  };
+}
+
+async function triggerScan() {
+  const btn = document.getElementById('btn-glpi');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Consultando GLPI...';
+  try {
+    await fetch('/api/trigger', {method: 'POST'});
+  } finally {
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.textContent = orig;
+    }, 600);
+  }
+}
+
+async function testMCP() {
+  const btn = document.getElementById('btn-mcp');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'Testando MCP...';
+  try {
+    await fetch('/api/test-mcp', {method: 'POST'});
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = orig;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
